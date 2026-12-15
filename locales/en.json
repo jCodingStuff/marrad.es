@@ -26,26 +26,18 @@
             "title": "What defines me",
             "list": [
                 {
-                    "name": "Alfara Global",
-                    "description": "Connecting international students with housing, services, and community near Valencia.",
+                    "name": "Entrepreneurs First",
+                    "description": "Twelve weeks in London, following ideas from nuclear energy and US healthcare to biological data and clinical trials. Lots of calls and more than a few rabbit holes.",
                     "buttons": [
                         {
                             "label": "Site",
-                            "href": "https://alfaraglobal.com"
-                        },
-                        {
-                            "label": "Instagram",
-                            "href": "https://www.instagram.com/alfaraglobal"
-                        },
-                        {
-                            "label": "Facebook",
-                            "href": "https://www.facebook.com/people/Alfara-Global/61563034137993"
+                            "href": "https://www.joinef.com/"
                         }
                     ]
                 },
                 {
                     "name": "The Alexandria Chemistry Toolkit",
-                    "description": "Evolutionary machine learning of physics-based force fields in high-dimensional parameter space. Digital Discovery (RSC). ★16, 1 fork.",
+                    "description": "Evolutionary machine learning of physics-based force fields in high-dimensional parameter space. Digital Discovery (RSC). ★17, 3 forks.",
                     "buttons": [
                         {
                             "label": "Paper",

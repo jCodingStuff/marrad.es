@@ -21,8 +21,6 @@ function substituteEnv(src) {
 }
 
 const PAGES = path.join(ROOT, 'pages');
-const I18N_SRC = path.join(ROOT, 'js', 'i18n.js');
-const I18N_OUT = path.join(ROOT, 'js', 'i18n.min.js');
 
 function discoverCSS() {
   return fs.readdirSync(path.join(ROOT, 'css'))
@@ -34,8 +32,10 @@ function discoverCSS() {
 }
 
 function discoverJS() {
-  return fs.readdirSync(path.join(ROOT, 'js'))
-    .filter(f => f.endsWith('.js') && !f.endsWith('.min.js') && f !== 'i18n.js')
+  const dir = path.join(ROOT, 'js');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir)
+    .filter(f => f.endsWith('.js') && !f.endsWith('.min.js'))
     .map(f => {
       const label = f.slice(0, -3);
       return [`js/${f}`, `js/${label}.min.js`, label];
@@ -112,7 +112,6 @@ function minifyJSON(lang) {
 // Minify on startup
 CSS_FILES.forEach(([src, out, label]) => minifyCSS(path.join(ROOT, src), path.join(ROOT, out), label));
 JS_FILES.forEach(([src, out, label]) => minifyJS(path.join(ROOT, src), path.join(ROOT, out), label));
-minifyJS(I18N_SRC, I18N_OUT, 'i18n');
 LOCALES.forEach(minifyJSON);
 
 // Load locale translations (reloaded on change)
@@ -140,11 +139,6 @@ JS_FILES.forEach(([src, out, label]) => {
     console.log(`[${label}] changed, minifying...`);
     minifyJS(path.join(ROOT, src), path.join(ROOT, out), label);
   });
-});
-
-chokidar.watch(I18N_SRC, { ignoreInitial: true }).on('change', () => {
-  console.log('[i18n] changed, minifying...');
-  minifyJS(I18N_SRC, I18N_OUT, 'i18n');
 });
 
 LOCALES.forEach(lang => {

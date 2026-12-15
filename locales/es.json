@@ -26,26 +26,18 @@
         "title": "Lo que me define",
         "list": [
             {
-                "name": "Alfara Global",
-                "description": "Vivienda, servicios y comunidad para estudiantes internacionales cerca de Valencia.",
+                "name": "Entrepreneurs First",
+                "description": "Doce semanas en Londres, entre energía nuclear, sanidad estadounidense y ensayos clínicos. Muchas llamadas y más de una tarde tirando del hilo.",
                 "buttons": [
                     {
                         "label": "Web",
-                        "href": "https://alfaraglobal.com/es"
-                    },
-                    {
-                        "label": "Instagram",
-                        "href": "https://www.instagram.com/alfaraglobal"
-                    },
-                    {
-                        "label": "Facebook",
-                        "href": "https://www.facebook.com/people/Alfara-Global/61563034137993"
+                        "href": "https://www.joinef.com/"
                     }
                 ]
             },
             {
                 "name": "The Alexandria Chemistry Toolkit",
-                "description": "Parametrización de campos de fuerza moleculares mediante algoritmos evolutivos. Digital Discovery (RSC). ★16, 1 fork.",
+                "description": "Parametrización de campos de fuerza moleculares mediante algoritmos evolutivos. Digital Discovery (RSC). ★17, 3 forks.",
                 "buttons": [
                     {
                         "label": "Artículo",
