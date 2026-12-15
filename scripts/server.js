@@ -8,10 +8,10 @@ const { applyTranslations, pagePathFromFile } = require('./translate');
 
 const ROOT = path.join(__dirname, '..');
 
-require('./load-env')('.env.dev');
+const fileVars = require('./load-env')('.env.dev');
+const ENV_VARS = Object.fromEntries(Object.keys(fileVars).map(k => [k, process.env[k]]));
 
-const PORT = process.env.DEV_PORT || 3000;
-const ENV_VARS = {};
+const PORT = ENV_VARS.DEV_PORT || 3000;
 
 function substituteEnv(src) {
   return src.replace(/%%(\w+)%%/g, (_match, key) => {
@@ -21,8 +21,6 @@ function substituteEnv(src) {
 }
 
 const PAGES = path.join(ROOT, 'pages');
-const I18N_SRC = path.join(ROOT, 'js', 'i18n.js');
-const I18N_OUT = path.join(ROOT, 'js', 'i18n.min.js');
 
 function discoverCSS() {
   return fs.readdirSync(path.join(ROOT, 'css'))
@@ -34,8 +32,10 @@ function discoverCSS() {
 }
 
 function discoverJS() {
-  return fs.readdirSync(path.join(ROOT, 'js'))
-    .filter(f => f.endsWith('.js') && !f.endsWith('.min.js') && f !== 'i18n.js')
+  const dir = path.join(ROOT, 'js');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir)
+    .filter(f => f.endsWith('.js') && !f.endsWith('.min.js'))
     .map(f => {
       const label = f.slice(0, -3);
       return [`js/${f}`, `js/${label}.min.js`, label];
@@ -112,7 +112,6 @@ function minifyJSON(lang) {
 // Minify on startup
 CSS_FILES.forEach(([src, out, label]) => minifyCSS(path.join(ROOT, src), path.join(ROOT, out), label));
 JS_FILES.forEach(([src, out, label]) => minifyJS(path.join(ROOT, src), path.join(ROOT, out), label));
-minifyJS(I18N_SRC, I18N_OUT, 'i18n');
 LOCALES.forEach(minifyJSON);
 
 // Load locale translations (reloaded on change)
@@ -140,11 +139,6 @@ JS_FILES.forEach(([src, out, label]) => {
     console.log(`[${label}] changed, minifying...`);
     minifyJS(path.join(ROOT, src), path.join(ROOT, out), label);
   });
-});
-
-chokidar.watch(I18N_SRC, { ignoreInitial: true }).on('change', () => {
-  console.log('[i18n] changed, minifying...');
-  minifyJS(I18N_SRC, I18N_OUT, 'i18n');
 });
 
 LOCALES.forEach(lang => {
@@ -210,14 +204,14 @@ http.createServer((req, res) => {
             res.end('404 Not Found');
             return;
           }
-          const assembled = resolveIncludes(notFoundData, path.dirname(notFoundPath));
+          const assembled = substituteEnv(resolveIncludes(notFoundData, path.dirname(notFoundPath)));
           const pagePath = pagePathFromFile('404.html');
           res.writeHead(404, { 'Content-Type': mimeType });
           res.end(applyTranslations(assembled, translations[lang], lang, pagePath));
         });
         return;
       }
-      const assembled = resolveIncludes(data, path.dirname(filePath));
+      const assembled = substituteEnv(resolveIncludes(data, path.dirname(filePath)));
       const pageFile = path.relative(PAGES, filePath).replace(/\\/g, '/');
       const pagePath = pagePathFromFile(pageFile);
       res.writeHead(200, { 'Content-Type': mimeType });
