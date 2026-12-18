@@ -14,7 +14,7 @@ npm run build
 npm run preview
 ```
 
-The build writes the site to `dist/`. `npm run build-pre` also builds the CV and requires `SITE_URL`, `USER`, `PASSWORD`, and `HTPASSWD_PATH` for staging in `.env.pre`.
+The build writes the site to `dist/`. For a local staging build with `npm run build-pre`, keep `.env.pro` in place and set `SITE_URL`, `USER`, `PASSWORD`, and `HTPASSWD_PATH` in `.env.pre`. The staging URL overrides the production URL for that build.
 
 Edit `cv/cv.typ` to update the website CV. The build generates `dist/assets/docs/cv_julian_marrades.pdf`. `npm start` serves the CV at `/assets/docs/cv_julian_marrades.pdf` and recompiles it when the source changes.
 
