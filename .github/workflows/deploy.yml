@@ -111,7 +111,7 @@ jobs:
           bye
           LFTP
 
-      - name: Check published site and CV
+      - name: Check published site and CVs
         env:
           SITE_URL: ${{ vars.SITE_URL }}
           PREVIEW_USER: ${{ secrets.PREVIEW_USER }}
@@ -129,7 +129,9 @@ jobs:
 
           curl "${auth[@]}" --fail --location --silent --show-error --retry 3 --max-time 30 --output /dev/null "$SITE_URL/"
           curl "${auth[@]}" --fail --location --silent --show-error --retry 3 --max-time 30 --output /dev/null "$SITE_URL/es/"
-          curl "${auth[@]}" --fail --silent --show-error --retry 3 --max-time 30 \
-            --output "$RUNNER_TEMP/deployed-cv.pdf" \
-            "$SITE_URL/assets/docs/cv_julian_marrades.pdf?deploy=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          cmp dist/assets/docs/cv_julian_marrades.pdf "$RUNNER_TEMP/deployed-cv.pdf"
+          for pdf in cv_julian_marrades.pdf cv_julian_marrades_es.pdf; do
+            curl "${auth[@]}" --fail --silent --show-error --retry 3 --max-time 30 \
+              --output "$RUNNER_TEMP/$pdf" \
+              "$SITE_URL/assets/docs/$pdf?deploy=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            cmp "dist/assets/docs/$pdf" "$RUNNER_TEMP/$pdf"
+          done

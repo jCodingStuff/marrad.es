@@ -16,7 +16,7 @@ npm run preview
 
 The build writes the site to `dist/`. For a local staging build with `npm run build-pre`, keep `.env.pro` in place and set `SITE_URL`, `USER`, `PASSWORD`, and `HTPASSWD_PATH` in `.env.pre`. The staging URL overrides the production URL for that build.
 
-Edit `cv/cv.typ` to update the website CV. The build generates `dist/assets/docs/cv_julian_marrades.pdf`. `npm start` serves the CV at `/assets/docs/cv_julian_marrades.pdf` and recompiles it when the source changes.
+Edit `cv/cv-en.typ` for the English CV and `cv/cv-es.typ` for the Spanish CV. They share `cv/layout.typ`. The build writes `cv_julian_marrades.pdf` and `cv_julian_marrades_es.pdf` under `dist/assets/docs/`. `npm start` serves both PDFs and recompiles them when a Typst source file changes.
 
 ## Deploy the site
 
@@ -44,4 +44,4 @@ Set these additional values in `pre` for Apache Basic Auth.
 | `PREVIEW_USER` | Secret | Username for viewing the preview |
 | `PREVIEW_PASSWORD` | Secret | Password for viewing the preview |
 
-The upload overwrites matching files, including `.htaccess`, and leaves other remote files in place. Before the first deploy, check whether the live `.htaccess` contains hosting-specific rules that need to be added to the site build. GitHub Actions checks the English and Spanish home pages and compares the published CV with the build output. It also checks that the preview requires authentication. Use **Actions → Deploy site → Run workflow** on the environment's branch to retry a deployment.
+The upload overwrites matching files, including `.htaccess`, and leaves other remote files in place. Before the first deploy, check whether the live `.htaccess` contains hosting-specific rules that need to be added to the site build. GitHub Actions checks the English and Spanish home pages and compares both published CVs with the build output. It also checks that the preview requires authentication. Use **Actions → Deploy site → Run workflow** on the environment's branch to retry a deployment.
