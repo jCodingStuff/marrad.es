@@ -61,7 +61,7 @@
                 },
                 {
                     "name": "Analysis toolkit for Moneda Ibérica",
-                    "description": "Data visualization tools for the award-winning MIB numismatics project. Bulgarian Numismatic Journal.",
+                    "description": "Data visualization tools for comparing coin weights, diameters, and die axes in the award-winning MIB project. Bulgarian Numismatic Journal.",
                     "buttons": [
                         {
                             "label": "Paper",
@@ -79,21 +79,25 @@
                 },
                 {
                     "name": "Call center optimization",
-                    "description": "Bachelor thesis. Abstracting and optimally staffing a real-life call center with multi-skill priority routing. Now developing an open-source Rust library.",
+                    "description": "Bachelor’s thesis on call center staffing with multi-skill priority routing. I built OpenCCT from scratch in Rust with Python bindings.",
                     "buttons": [
                         {
                             "label": "Paper",
                             "href": "/assets/docs/BScThesisJulianMarrades.pdf"
                         },
                         {
-                            "label": "OpenCCT",
+                            "label": "Docs",
+                            "href": "https://opencct.readthedocs.io/en/latest/"
+                        },
+                        {
+                            "label": "Code",
                             "href": "https://github.com/jCodingStuff/opencct"
                         }
                     ]
                 },
                 {
                     "name": "Coordinated resource collection",
-                    "description": "Centralized cooperative multi-agent reinforcement learning. MSc Computational Science. ★13, 6 forks.",
+                    "description": "Centralized cooperative multi-agent reinforcement learning with a single Deep Q-Network. MSc Computational Science. ★13, 6 forks.",
                     "buttons": [
                         {
                             "label": "Report",
@@ -111,7 +115,7 @@
                 },
                 {
                     "name": "pyfect",
-                    "description": "A Python-native effect system for modern async codebases. In active development.",
+                    "description": "A Python-native effect system for modern async codebases. Handle errors as values and keep concurrent tasks scoped.",
                     "buttons": [
                         {
                             "label": "Docs",
@@ -125,7 +129,7 @@
                 },
                 {
                     "name": "DEGRADAO & session guitarist",
-                    "description": "Orchestral-scale sound with a small ensemble & session guitar services. Handle bookings, contracts & live tech.",
+                    "description": "I founded a small ensemble with an orchestral sound. Alongside session guitar work, I handle its bookings, contracts, and live production.",
                     "buttons": [
                         {
                             "label": "Instagram",

@@ -1,0 +1,137 @@
+name: Deploy site
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: ${{ github.ref_name == 'main' && 'production' || 'pre' }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '24'
+
+      - uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
+        with:
+          typst-version: '0.15.1'
+
+      - name: Configure site URL
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          : "${SITE_URL:?Set SITE_URL in the GitHub environment}"
+          printf 'SITE_URL=%s\n' "$SITE_URL" > .env.pro
+
+      - run: npm ci
+
+      - name: Build production site
+        if: github.ref_name == 'main'
+        run: npm run build
+
+      - name: Build password-protected preview
+        if: github.ref_name == 'dev'
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          HTPASSWD_PATH: ${{ vars.HTPASSWD_PATH }}
+          PREVIEW_USER: ${{ secrets.PREVIEW_USER }}
+          PREVIEW_PASSWORD: ${{ secrets.PREVIEW_PASSWORD }}
+        run: |
+          : "${HTPASSWD_PATH:?Set HTPASSWD_PATH in the pre environment}"
+          : "${PREVIEW_USER:?Set PREVIEW_USER in the pre environment}"
+          : "${PREVIEW_PASSWORD:?Set PREVIEW_PASSWORD in the pre environment}"
+          printf 'SITE_URL=%s\nHTPASSWD_PATH=%s\n' "$SITE_URL" "$HTPASSWD_PATH" > .env.pre
+          USER="$PREVIEW_USER" PASSWORD="$PREVIEW_PASSWORD" npm run build-pre
+
+      - name: Install SFTP client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lftp
+
+      - name: Publish dist over SFTP
+        env:
+          SFTP_HOST: ${{ vars.SFTP_HOST }}
+          SFTP_PORT: ${{ vars.SFTP_PORT }}
+          SFTP_USER: ${{ vars.SFTP_USER }}
+          SFTP_WEB_ROOT: ${{ vars.SFTP_WEB_ROOT }}
+          SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+        run: |
+          : "${SFTP_HOST:?Set SFTP_HOST in the GitHub environment}"
+          : "${SFTP_USER:?Set SFTP_USER in the GitHub environment}"
+          : "${SFTP_WEB_ROOT:?Set SFTP_WEB_ROOT in the GitHub environment}"
+          : "${SFTP_KNOWN_HOSTS:?Set SFTP_KNOWN_HOSTS in the GitHub environment}"
+          : "${SFTP_PRIVATE_KEY:?Set SFTP_PRIVATE_KEY in the GitHub environment}"
+
+          if [[ "$SFTP_WEB_ROOT" != /* || "$SFTP_WEB_ROOT" == *[$'"\\\r\n']* ]]; then
+            echo 'SFTP_WEB_ROOT must be an absolute path as seen by the SFTP account.' >&2
+            exit 1
+          fi
+
+          ssh_dir=$(mktemp -d "${RUNNER_TEMP}/deploy-ssh.XXXXXX")
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          (
+            umask 077
+            printf '%s\n' "$SFTP_PRIVATE_KEY" > "$ssh_dir/key"
+            printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          )
+          unset SFTP_PRIVATE_KEY
+
+          # Install access controls before uploading any preview content.
+          publish_access_rules=
+          if [[ "$GITHUB_REF_NAME" == dev ]]; then
+            publish_access_rules='put dist/.htaccess -o .htaccess'
+          fi
+
+          lftp --norc -u "$SFTP_USER," -p "${SFTP_PORT:-22}" "sftp://$SFTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:max-retries 2
+          set net:timeout 30
+          set sftp:connect-program "ssh -a -x -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o UserKnownHostsFile=$ssh_dir/known_hosts -i $ssh_dir/key"
+          set xfer:use-temp-file yes
+          set xfer:temp-file-name .*.uploading
+          cd "$SFTP_WEB_ROOT"
+          $publish_access_rules
+          mirror --reverse --depth-first --transfer-all --no-perms --no-symlinks --overwrite --verbose dist/ .
+          bye
+          LFTP
+
+      - name: Check published site and CVs
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          PREVIEW_USER: ${{ secrets.PREVIEW_USER }}
+          PREVIEW_PASSWORD: ${{ secrets.PREVIEW_PASSWORD }}
+        run: |
+          auth=()
+          if [[ "$GITHUB_REF_NAME" == dev ]]; then
+            status=$(curl --silent --show-error --retry 3 --max-time 30 --output /dev/null --write-out '%{http_code}' "$SITE_URL/")
+            if [[ "$status" != 401 ]]; then
+              echo "Expected the preview to require authentication, received HTTP $status." >&2
+              exit 1
+            fi
+            auth=(--user "$PREVIEW_USER:$PREVIEW_PASSWORD")
+          fi
+
+          curl "${auth[@]}" --fail --location --silent --show-error --retry 3 --max-time 30 --output /dev/null "$SITE_URL/"
+          curl "${auth[@]}" --fail --location --silent --show-error --retry 3 --max-time 30 --output /dev/null "$SITE_URL/es/"
+          for pdf in cv_julian_marrades.pdf cv_julian_marrades_es.pdf; do
+            curl "${auth[@]}" --fail --silent --show-error --retry 3 --max-time 30 \
+              --output "$RUNNER_TEMP/$pdf" \
+              "$SITE_URL/assets/docs/$pdf?deploy=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            cmp "dist/assets/docs/$pdf" "$RUNNER_TEMP/$pdf"
+          done

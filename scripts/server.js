@@ -5,6 +5,7 @@ const chokidar = require('chokidar');
 const CleanCSS = require('clean-css');
 const terser = require('terser');
 const { applyTranslations, pagePathFromFile } = require('./translate');
+const { CV_FILES, compileCVs } = require('./build-cv');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -65,6 +66,7 @@ const MIME = {
   '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
   '.json': 'application/json',
+  '.pdf': 'application/pdf',
 };
 
 function minifyCSS(src_path, out_path, label) {
@@ -109,6 +111,8 @@ function minifyJSON(lang) {
   }
 }
 
+let cvPDFs = compileCVs();
+
 // Minify on startup
 CSS_FILES.forEach(([src, out, label]) => minifyCSS(path.join(ROOT, src), path.join(ROOT, out), label));
 JS_FILES.forEach(([src, out, label]) => minifyJS(path.join(ROOT, src), path.join(ROOT, out), label));
@@ -127,6 +131,15 @@ const translations = {};
 LOCALES.forEach(lang => { translations[lang] = loadTranslations(lang); });
 
 // Watch source files
+chokidar.watch(CV_FILES, { ignoreInitial: true }).on('change', source => {
+  try {
+    cvPDFs = compileCVs();
+    console.log(`[typst] rebuilt CVs after editing ${path.basename(source)}`);
+  } catch (err) {
+    console.error(`[typst] ${err.message}`);
+  }
+});
+
 CSS_FILES.forEach(([src, out, label]) => {
   chokidar.watch(path.join(ROOT, src), { ignoreInitial: true }).on('change', () => {
     console.log(`[${label}] changed, minifying...`);
@@ -193,6 +206,13 @@ http.createServer((req, res) => {
   }
 
   const mimeType = MIME[ext] || 'application/octet-stream';
+
+  const cvPDF = cvPDFs.get(urlPath.slice(1));
+  if (cvPDF) {
+    res.writeHead(200, { 'Content-Type': mimeType });
+    res.end(cvPDF);
+    return;
+  }
 
   if (ext === '.html') {
     fs.readFile(filePath, 'utf8', (err, data) => {
