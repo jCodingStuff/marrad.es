@@ -8,6 +8,7 @@
 *.jsm text eol=lf
 *.ts text eol=lf
 *.tsx text eol=lf
+*.typ text eol=lf
 *.py text eol=lf
 *.pyx text eol=lf
 *.pyi text eol=lf

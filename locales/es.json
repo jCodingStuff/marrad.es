@@ -79,14 +79,18 @@
             },
             {
                 "name": "Optimización de call center",
-                "description": "Tesis de grado. Staffing óptimo de un call center real con enrutamiento multiprioridad. En desarrollo como librería open-source en Rust desde cero.",
+                "description": "Trabajo de fin de grado sobre la optimización de la dotación de personal en un centro de llamadas real con enrutamiento por habilidades y prioridades. Desarrollé OpenCCT desde cero como simulador de código abierto en Rust con una interfaz en Python.",
                 "buttons": [
                     {
                         "label": "Artículo",
                         "href": "/assets/docs/BScThesisJulianMarrades.pdf"
                     },
                     {
-                        "label": "OpenCCT",
+                        "label": "Docs",
+                        "href": "https://opencct.readthedocs.io/en/latest/"
+                    },
+                    {
+                        "label": "Código",
                         "href": "https://github.com/jCodingStuff/opencct"
                     }
                 ]

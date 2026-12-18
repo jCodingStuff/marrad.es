@@ -21,15 +21,15 @@ const result = spawnSync(process.execPath, [path.join(__dirname, 'build.js')], {
   env,
   stdio: 'inherit',
 });
-if (result.status !== 0) process.exit(result.status);
+if (result.status !== 0) process.exit(result.status ?? 1);
 
 // Append Basic Auth to root .htaccess
 const authBlock = [
   '',
   '# Basic Auth — preview access',
-  '<Files ".htpasswd">',
+  '<FilesMatch "^\\.+htpasswd(?:\\.uploading)?$">',
   '  Require all denied',
-  '</Files>',
+  '</FilesMatch>',
   'AuthType Basic',
   'AuthName "Preview"',
   `AuthUserFile ${env.HTPASSWD_PATH}`,

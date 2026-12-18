@@ -4,6 +4,7 @@ const CleanCSS = require('clean-css');
 const terser = require('terser');
 const { minify: minifyHTML } = require('html-minifier-terser');
 const { pagePathFromFile, applyTranslations } = require('./translate');
+const { CV_ASSET, compileCV } = require('./build-cv');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -167,6 +168,8 @@ async function build() {
   const t0 = Date.now();
   console.log('\n[build] starting...\n');
 
+  const cvPDF = compileCV();
+
   // Clean dist
   if (fs.existsSync(DIST)) fs.rmSync(DIST, { recursive: true });
   ensureDir(DIST);
@@ -210,6 +213,7 @@ async function build() {
   // 2. Scan deps from English assembled pages (same assets/scripts across all languages)
   const { cssRefs, jsRefs, assetRefs } = collectDeps(enAssembled);
   for (const ref of ALWAYS_INCLUDE_ASSETS) assetRefs.add(ref);
+  assetRefs.delete(CV_ASSET);
 
   // 3. CSS — minify only referenced stylesheets
   for (const cssMinRef of cssRefs) {
@@ -243,7 +247,7 @@ async function build() {
     }
   }
 
-  // 5. Assets — copy only referenced files
+  // 5. Assets — copy referenced files and write the compiled CV
   for (const ref of assetRefs) {
     const src = path.join(ROOT, ref);
     const dest = path.join(DIST, ref);
@@ -255,6 +259,10 @@ async function build() {
       console.error(`  [asset] missing: ${ref}`);
     }
   }
+  const cvPath = path.join(DIST, CV_ASSET);
+  ensureDir(path.dirname(cvPath));
+  fs.writeFileSync(cvPath, cvPDF);
+  console.log(`  [typst] ${CV_ASSET}`);
 
   // 6. .htaccess — generate root and per-language files
   const host = new URL(SITE_URL).host;

@@ -79,14 +79,18 @@
                 },
                 {
                     "name": "Call center optimization",
-                    "description": "Bachelor thesis. Abstracting and optimally staffing a real-life call center with multi-skill priority routing. Now developing an open-source Rust library.",
+                    "description": "Bachelor’s thesis on optimizing staffing at a real call center with multi-skill priority routing. I built OpenCCT from scratch as an open-source Rust simulator with Python bindings.",
                     "buttons": [
                         {
                             "label": "Paper",
                             "href": "/assets/docs/BScThesisJulianMarrades.pdf"
                         },
                         {
-                            "label": "OpenCCT",
+                            "label": "Docs",
+                            "href": "https://opencct.readthedocs.io/en/latest/"
+                        },
+                        {
+                            "label": "Code",
                             "href": "https://github.com/jCodingStuff/opencct"
                         }
                     ]
