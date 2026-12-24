@@ -21,7 +21,7 @@
   - Desarrollé métodos basados en la física para simular grafos de conocimiento.
 ]
 
-#role([Especialista en IA], [MetaNautical], [oct. 2025 - dic. 2025])[
+#role([Especialista en IA], [EasyCharter], [oct. 2025 - dic. 2025])[
   - Automaticé el contacto por voz y WhatsApp con operadores de chárter para que mantuvieran sus anuncios al día. Integré ElevenLabs, SIP, WhatsApp Business y servidores MCP.
 ]
 

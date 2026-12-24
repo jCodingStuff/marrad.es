@@ -19,7 +19,7 @@
   - Developed physics-based methods for simulating knowledge graphs.
 ]
 
-#role([AI Specialist], [MetaNautical], [Oct 2025 - Dec 2025])[
+#role([AI Specialist], [EasyCharter], [Oct 2025 - Dec 2025])[
   - Automated voice and WhatsApp outreach to charter operators so they could keep listings current. Integrated ElevenLabs, SIP, WhatsApp Business, and MCP servers.
 ]
 
